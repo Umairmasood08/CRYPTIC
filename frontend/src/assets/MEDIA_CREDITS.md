@@ -21,3 +21,7 @@ All photography and video assets are sourced from Unsplash under the Unsplash Li
 | `products/prod-3-alt.jpg` | Unsplash (`photo-1630019852942-f89202989a59`) | Unsplash License |
 | `products/prod-4.jpg` | Unsplash (`photo-1611591437281-460bfbe1220a`) | Unsplash License |
 | `products/prod-4-alt.jpg` | Unsplash (`photo-1573408301185-9146fe634ad0`) | Unsplash License |
+| `collections/rings-float.png` | Unsplash (`photo-1605100804763-247f67b3557e`, bg removed) | Unsplash License |
+| `collections/necklaces-float.png` | Unsplash (`photo-1599643477877-530eb83abc8e`, bg removed) | Unsplash License |
+| `collections/earrings-float.png` | Unsplash (`photo-1630019852942-f89202989a59`, bg removed) | Unsplash License |
+| `collections/bracelets-float.png` | Unsplash (`photo-1611591437281-460bfbe1220a`, bg removed) | Unsplash License |

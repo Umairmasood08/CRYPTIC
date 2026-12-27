@@ -8,10 +8,10 @@ import ringsImg from '../assets/collections/rings.jpg';
 import necklacesImg from '../assets/collections/necklaces.jpg';
 import earringsImg from '../assets/collections/earrings.jpg';
 import braceletsImg from '../assets/collections/bracelets.jpg';
-import ringsFloat from '../assets/collections/rings-float.svg';
-import necklacesFloat from '../assets/collections/necklaces-float.svg';
-import earringsFloat from '../assets/collections/earrings-float.svg';
-import braceletsFloat from '../assets/collections/bracelets-float.svg';
+import ringsFloat from '../assets/collections/rings-float.png';
+import necklacesFloat from '../assets/collections/necklaces-float.png';
+import earringsFloat from '../assets/collections/earrings-float.png';
+import braceletsFloat from '../assets/collections/bracelets-float.png';
 
 import prod1 from '../assets/products/prod-1.jpg';
 import prod1Alt from '../assets/products/prod-1-alt.jpg';

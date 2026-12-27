@@ -178,12 +178,12 @@ export default function CollectionsOverviewPage() {
                         goToSlide(idx);
                       }
                     }}
-                    className="block w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 focus:outline-none"
+                    className="flex items-center justify-center h-[42svh] md:h-[46svh] w-auto max-w-[72vw] focus:outline-none"
                   >
                     <img
                       src={col.floatingImage}
                       alt={col.title}
-                      className="w-full h-full object-contain select-none"
+                      className="h-full w-auto object-contain select-none"
                     />
                   </Link>
                 </div>
