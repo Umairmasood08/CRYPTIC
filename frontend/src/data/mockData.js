@@ -8,6 +8,10 @@ import ringsImg from '../assets/collections/rings.jpg';
 import necklacesImg from '../assets/collections/necklaces.jpg';
 import earringsImg from '../assets/collections/earrings.jpg';
 import braceletsImg from '../assets/collections/bracelets.jpg';
+import ringsFloat from '../assets/collections/rings-float.svg';
+import necklacesFloat from '../assets/collections/necklaces-float.svg';
+import earringsFloat from '../assets/collections/earrings-float.svg';
+import braceletsFloat from '../assets/collections/bracelets-float.svg';
 
 import prod1 from '../assets/products/prod-1.jpg';
 import prod1Alt from '../assets/products/prod-1-alt.jpg';
@@ -35,6 +39,7 @@ export const COLLECTIONS = [
     description:
       'Architectural signets, solitaire bands, and stacked silhouettes forged in 18k recycled gold.',
     image: ringsImg,
+    floatingImage: ringsFloat,
     href: '/collections/rings',
   },
   {
@@ -45,6 +50,7 @@ export const COLLECTIONS = [
     description:
       'Weighted chains, talisman pendants, and fluid collars designed to rest against the collarbone.',
     image: necklacesImg,
+    floatingImage: necklacesFloat,
     href: '/collections/necklaces',
   },
   {
@@ -55,6 +61,7 @@ export const COLLECTIONS = [
     description:
       'Sculpted hoops, ear cuffs, and baroque pearl drops that catch light with subtle movement.',
     image: earringsImg,
+    floatingImage: earringsFloat,
     href: '/collections/earrings',
   },
   {
@@ -65,6 +72,7 @@ export const COLLECTIONS = [
     description:
       'Hand-finished cuffs and articulated link bracelets balancing quiet weight with everyday wear.',
     image: braceletsImg,
+    floatingImage: braceletsFloat,
     href: '/collections/bracelets',
   },
 ];
