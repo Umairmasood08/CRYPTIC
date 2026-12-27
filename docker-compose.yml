@@ -1,0 +1,12 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: cryptic-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - cryptic_mongodb_data:/data/db
+
+volumes:
+  cryptic_mongodb_data:
