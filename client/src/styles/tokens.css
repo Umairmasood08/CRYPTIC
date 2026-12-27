@@ -1,0 +1,47 @@
+:root {
+  /* Palette — Black, Warm Ivory, Champagne, Neutral Brown */
+  --color-obsidian: #0b0a09;
+  --color-charcoal: #1a1816;
+  --color-ivory: #f5f1eb;
+  --color-alabaster: #faf8f5;
+  --color-champagne: #d4c4a8;
+  --color-taupe: #6e655d;
+  --color-umber: #3d352e;
+
+  /* Semantic Surfaces & Text */
+  --color-bg-primary: var(--color-ivory);
+  --color-bg-dark: var(--color-obsidian);
+  --color-text-primary: var(--color-obsidian);
+  --color-text-inverse: var(--color-ivory);
+  --color-text-muted: var(--color-taupe);
+  --color-border-subtle: rgba(110, 101, 93, 0.25);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Type Scale */
+  --text-hero: clamp(3.5rem, 9vw, 8.5rem);
+  --text-display: clamp(2.25rem, 5vw, 4.75rem);
+  --text-heading: clamp(1.5rem, 2.5vw, 2.25rem);
+  --text-body: 1rem;
+  --text-micro: 0.75rem;
+
+  /* Spacing */
+  --space-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --space-section: clamp(5rem, 12vw, 11rem);
+  --space-block: clamp(2.5rem, 6vw, 5rem);
+
+  /* Breakpoints (reference) */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1536px;
+
+  /* Animation Timings */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 0.35s;
+  --duration-base: 0.75s;
+  --duration-slow: 1.2s;
+}
