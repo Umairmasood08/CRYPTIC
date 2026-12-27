@@ -12,15 +12,16 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const { cartItems, subtotal, appliedCoupon, clearCart } = useCart();
   const { createOrder } = useOrders();
-  const { user } = useAuth();
+  const { user, addresses } = useAuth();
+  const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0];
 
   const [form, setForm] = useState({
     fullName: user?.fullName || '',
     email: user?.email || '',
     phone: user?.phone || '',
-    address: '',
-    city: '',
-    postalCode: '',
+    address: defaultAddr?.address || '',
+    city: defaultAddr?.city || '',
+    postalCode: defaultAddr?.postalCode || '',
     instructions: '',
   });
   const [errors, setErrors] = useState({});
@@ -117,6 +118,33 @@ export default function CheckoutPage() {
                 <h2 className="font-display text-3xl font-light mb-6">
                   Delivery Information
                 </h2>
+
+                {addresses.length > 0 && (
+                  <div className="mb-6">
+                    <p className="text-xs uppercase tracking-[0.18em] text-[#6e655d] mb-2">
+                      Saved Addresses
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {addresses.map((addr) => (
+                        <button
+                          key={addr.id}
+                          type="button"
+                          onClick={() =>
+                            setForm((prev) => ({
+                              ...prev,
+                              address: addr.address,
+                              city: addr.city,
+                              postalCode: addr.postalCode || '',
+                            }))
+                          }
+                          className="border border-[#6e655d]/35 px-3 py-1.5 text-xs hover:border-[#0b0a09] cursor-pointer"
+                        >
+                          {addr.label || addr.city}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="sm:col-span-2">

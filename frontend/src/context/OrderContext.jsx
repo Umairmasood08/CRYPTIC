@@ -82,8 +82,31 @@ export function OrderProvider({ children }) {
     [orders]
   );
 
+  const cancelOrder = useCallback((orderId, note = 'Cancelled by customer.') => {
+    setOrders((prev) =>
+      prev.map((o) => {
+        if (o.id !== orderId) return o;
+        if (o.status !== 'Pending' && o.status !== 'Confirmed') return o;
+        return {
+          ...o,
+          status: 'Cancelled',
+          statusHistory: [
+            ...(o.statusHistory || []),
+            {
+              status: 'Cancelled',
+              timestamp: new Date().toISOString(),
+              note,
+            },
+          ],
+        };
+      })
+    );
+  }, []);
+
   return (
-    <OrderContext.Provider value={{ orders, setOrders, createOrder, getOrderById }}>
+    <OrderContext.Provider
+      value={{ orders, setOrders, createOrder, getOrderById, cancelOrder }}
+    >
       {children}
     </OrderContext.Provider>
   );

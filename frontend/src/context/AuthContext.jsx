@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 const AuthContext = createContext(null);
 const SESSION_KEY = 'cryptic_session';
 const USERS_KEY = 'cryptic_users';
+const ADDRESSES_KEY = 'cryptic_addresses';
 
 const SEED_USERS = [
   {
@@ -57,6 +58,23 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
+
+  const [addresses, setAddresses] = useState(() => {
+    try {
+      const raw = localStorage.getItem(ADDRESSES_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ADDRESSES_KEY, JSON.stringify(addresses));
+    } catch {
+      // Ignore
+    }
+  }, [addresses]);
 
   useEffect(() => {
     try {
@@ -157,6 +175,52 @@ export function AuthProvider({ children }) {
     [user]
   );
 
+  const userAddresses = addresses.filter((a) => a.userId === user?.id);
+
+  const addAddress = useCallback(
+    (addr) => {
+      if (!user) return;
+      const isFirst = !addresses.some((a) => a.userId === user.id);
+      const next = {
+        id: `addr-${Date.now()}`,
+        userId: user.id,
+        ...addr,
+        isDefault: isFirst || Boolean(addr.isDefault),
+      };
+      setAddresses((prev) =>
+        (next.isDefault
+          ? prev.map((a) =>
+              a.userId === user.id ? { ...a, isDefault: false } : a
+            )
+          : prev
+        ).concat(next)
+      );
+    },
+    [user, addresses]
+  );
+
+  const updateAddress = useCallback((id, updates) => {
+    setAddresses((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, ...updates } : a))
+    );
+  }, []);
+
+  const deleteAddress = useCallback((id) => {
+    setAddresses((prev) => prev.filter((a) => a.id !== id));
+  }, []);
+
+  const setDefaultAddress = useCallback(
+    (id) => {
+      if (!user) return;
+      setAddresses((prev) =>
+        prev.map((a) =>
+          a.userId === user.id ? { ...a, isDefault: a.id === id } : a
+        )
+      );
+    },
+    [user]
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -169,6 +233,11 @@ export function AuthProvider({ children }) {
         register,
         logout,
         updateProfile,
+        addresses: userAddresses,
+        addAddress,
+        updateAddress,
+        deleteAddress,
+        setDefaultAddress,
       }}
     >
       {children}

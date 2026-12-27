@@ -18,6 +18,11 @@ import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import AccountOverviewPage from './pages/account/AccountOverviewPage';
+import AccountProfilePage from './pages/account/AccountProfilePage';
+import AccountOrdersPage from './pages/account/AccountOrdersPage';
+import AccountOrderDetailPage from './pages/account/AccountOrderDetailPage';
+import AccountAddressesPage from './pages/account/AccountAddressesPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -58,6 +63,46 @@ function App() {
                 <Route
                   path="/orders/:id/confirmation"
                   element={<OrderConfirmationPage />}
+                />
+                <Route
+                  path="/account"
+                  element={
+                    <ProtectedRoute>
+                      <AccountOverviewPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/account/profile"
+                  element={
+                    <ProtectedRoute>
+                      <AccountProfilePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/account/orders"
+                  element={
+                    <ProtectedRoute>
+                      <AccountOrdersPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/account/orders/:id"
+                  element={
+                    <ProtectedRoute>
+                      <AccountOrderDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/account/addresses"
+                  element={
+                    <ProtectedRoute>
+                      <AccountAddressesPage />
+                    </ProtectedRoute>
+                  }
                 />
               </Routes>
             </BrowserRouter>
