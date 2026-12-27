@@ -12,6 +12,7 @@ export function CartProvider({ children }) {
       return [];
     }
   });
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -20,6 +21,9 @@ export function CartProvider({ children }) {
       // Ignore storage quota errors
     }
   }, [cartItems]);
+
+  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   const addToCart = useCallback((product, size, quantity, maxStock) => {
     if (!product || maxStock <= 0 || quantity <= 0) return false;
@@ -46,7 +50,7 @@ export function CartProvider({ children }) {
           id: product.id,
           slug: product.slug,
           name: product.name,
-          price: product.price,
+          price: Math.round(product.price),
           image: product.image,
           size,
           quantity: Math.min(maxStock, quantity),
@@ -55,13 +59,50 @@ export function CartProvider({ children }) {
       ];
     });
 
+    if (added) {
+      setDrawerOpen(true);
+    }
     return added;
   }, []);
 
+  const updateQuantity = useCallback((variantKey, nextQty) => {
+    setCartItems((prev) =>
+      prev
+        .map((item) => {
+          if (item.variantKey !== variantKey) return item;
+          const clamped = Math.max(0, Math.min(item.maxStock, nextQty));
+          return { ...item, quantity: clamped };
+        })
+        .filter((item) => item.quantity > 0)
+    );
+  }, []);
+
+  const removeFromCart = useCallback((variantKey) => {
+    setCartItems((prev) =>
+      prev.filter((item) => item.variantKey !== variantKey)
+    );
+  }, []);
+
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + Math.round(item.price) * item.quantity,
+    0
+  );
 
   return (
-    <CartContext.Provider value={{ cartItems, cartCount, addToCart }}>
+    <CartContext.Provider
+      value={{
+        cartItems,
+        cartCount,
+        subtotal,
+        drawerOpen,
+        openDrawer,
+        closeDrawer,
+        addToCart,
+        updateQuantity,
+        removeFromCart,
+      }}
+    >
       {children}
     </CartContext.Provider>
   );

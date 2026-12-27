@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Heart, Menu, ShoppingBag, X } from 'lucide-react';
 import gsap from 'gsap';
+import { useCart } from '../context/CartContext';
+import { useWishlist } from '../hooks/useWishlist';
 
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
@@ -21,6 +23,8 @@ export default function Navbar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isHome = pathname === '/';
+  const { cartCount, openDrawer } = useCart();
+  const { wishlistCount } = useWishlist();
 
   useEffect(() => {
     const onScroll = () => {
@@ -101,7 +105,7 @@ export default function Navbar() {
             CRYPTIC
           </Link>
 
-          <div className="flex items-center gap-6 text-xs uppercase tracking-[0.2em]">
+          <div className="flex items-center gap-5 md:gap-6 text-xs uppercase tracking-[0.2em]">
             <Link
               to="/collections"
               className="hidden md:inline hover:text-[#d4c4a8] transition-colors"
@@ -110,10 +114,35 @@ export default function Navbar() {
             </Link>
             <Link
               to="/shop"
-              className="hover:text-[#d4c4a8] transition-colors"
+              className="hidden sm:inline hover:text-[#d4c4a8] transition-colors"
             >
               Shop
             </Link>
+            <Link
+              to="/wishlist"
+              aria-label={`Wishlist (${wishlistCount} items)`}
+              className="relative inline-flex items-center gap-1.5 hover:text-[#d4c4a8] transition-colors"
+            >
+              <Heart size={17} strokeWidth={1.5} />
+              {wishlistCount > 0 && (
+                <span className="text-[10px] tracking-normal">
+                  ({wishlistCount})
+                </span>
+              )}
+            </Link>
+            <button
+              type="button"
+              onClick={openDrawer}
+              aria-label={`Shopping bag (${cartCount} items)`}
+              className="relative inline-flex items-center gap-1.5 hover:text-[#d4c4a8] transition-colors cursor-pointer"
+            >
+              <ShoppingBag size={17} strokeWidth={1.5} />
+              {cartCount > 0 && (
+                <span className="text-[10px] tracking-normal">
+                  ({cartCount})
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </header>
