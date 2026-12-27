@@ -1,9 +1,10 @@
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProductCatalogue from '../components/shop/ProductCatalogue';
-import { PRODUCTS } from '../data/mockData';
+import { useStore } from '../context/StoreContext';
 
 export default function ShopPage() {
+  const { products } = useStore();
   return (
     <div className="min-h-screen w-full bg-[#faf8f5] text-[#0b0a09] flex flex-col">
       <Navbar />
@@ -18,7 +19,7 @@ export default function ShopPage() {
           </h1>
         </header>
 
-        <ProductCatalogue products={PRODUCTS} showCategoryFilter />
+        <ProductCatalogue products={products} showCategoryFilter />
       </main>
 
       <Footer />

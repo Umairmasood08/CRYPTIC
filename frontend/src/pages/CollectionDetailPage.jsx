@@ -2,11 +2,12 @@ import { Link, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProductCatalogue from '../components/shop/ProductCatalogue';
-import { COLLECTIONS, PRODUCTS } from '../data/mockData';
+import { useStore } from '../context/StoreContext';
 
 export default function CollectionDetailPage() {
   const { slug } = useParams();
-  const collection = COLLECTIONS.find((c) => c.slug === slug);
+  const { categories, products } = useStore();
+  const collection = categories.find((c) => c.slug === slug);
 
   if (!collection) {
     return (
@@ -28,7 +29,7 @@ export default function CollectionDetailPage() {
     );
   }
 
-  const collectionProducts = PRODUCTS.filter(
+  const collectionProducts = products.filter(
     (p) => p.category === collection.slug
   );
 
