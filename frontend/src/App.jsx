@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { OrderProvider } from './context/OrderContext';
 import CartDrawer from './components/CartDrawer';
+import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
 import CollectionsOverviewPage from './pages/CollectionsOverviewPage';
@@ -13,6 +15,9 @@ import CartPage from './pages/CartPage';
 import WishlistPage from './pages/WishlistPage';
 import CheckoutPage from './pages/CheckoutPage';
 import OrderConfirmationPage from './pages/OrderConfirmationPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -24,30 +29,42 @@ function ScrollToTop() {
 
 function App() {
   return (
-    <WishlistProvider>
-      <CartProvider>
-        <OrderProvider>
-          <BrowserRouter>
-            <ScrollToTop />
-            <CartDrawer />
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/shop" element={<ShopPage />} />
-              <Route path="/collections" element={<CollectionsOverviewPage />} />
-              <Route path="/collections/:slug" element={<CollectionDetailPage />} />
-              <Route path="/products/:slug" element={<ProductDetailsPage />} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/wishlist" element={<WishlistPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route
-                path="/orders/:id/confirmation"
-                element={<OrderConfirmationPage />}
-              />
-            </Routes>
-          </BrowserRouter>
-        </OrderProvider>
-      </CartProvider>
-    </WishlistProvider>
+    <AuthProvider>
+      <WishlistProvider>
+        <CartProvider>
+          <OrderProvider>
+            <BrowserRouter>
+              <ScrollToTop />
+              <CartDrawer />
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/shop" element={<ShopPage />} />
+                <Route path="/collections" element={<CollectionsOverviewPage />} />
+                <Route path="/collections/:slug" element={<CollectionDetailPage />} />
+                <Route path="/products/:slug" element={<ProductDetailsPage />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="/wishlist" element={<WishlistPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route
+                  path="/checkout"
+                  element={
+                    <ProtectedRoute>
+                      <CheckoutPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/orders/:id/confirmation"
+                  element={<OrderConfirmationPage />}
+                />
+              </Routes>
+            </BrowserRouter>
+          </OrderProvider>
+        </CartProvider>
+      </WishlistProvider>
+    </AuthProvider>
   );
 }
 

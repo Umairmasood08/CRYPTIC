@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Heart, Menu, ShoppingBag, X } from 'lucide-react';
+import { Heart, Menu, ShoppingBag, User, X } from 'lucide-react';
 import gsap from 'gsap';
+import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../hooks/useWishlist';
 
@@ -25,6 +26,7 @@ export default function Navbar() {
   const isHome = pathname === '/';
   const { cartCount, openDrawer } = useCart();
   const { wishlistCount } = useWishlist();
+  const { isAuthenticated, isAdmin } = useAuth();
 
   useEffect(() => {
     const onScroll = () => {
@@ -117,6 +119,13 @@ export default function Navbar() {
               className="hidden sm:inline hover:text-[#d4c4a8] transition-colors"
             >
               Shop
+            </Link>
+            <Link
+              to={isAuthenticated ? (isAdmin ? '/admin' : '/account') : '/login'}
+              aria-label={isAuthenticated ? 'Account' : 'Sign in'}
+              className="relative inline-flex items-center gap-1.5 hover:text-[#d4c4a8] transition-colors"
+            >
+              <User size={17} strokeWidth={1.5} />
             </Link>
             <Link
               to="/wishlist"

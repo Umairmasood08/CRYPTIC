@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useCart } from '../context/CartContext';
 import { useOrders } from '../context/OrderContext';
+import { useAuth } from '../context/AuthContext';
 import { formatPKR } from '../data/mockData';
 import { calculateOrderTotals } from '../utils/pricing';
 
@@ -11,11 +12,12 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const { cartItems, subtotal, appliedCoupon, clearCart } = useCart();
   const { createOrder } = useOrders();
+  const { user } = useAuth();
 
   const [form, setForm] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
+    fullName: user?.fullName || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
     address: '',
     city: '',
     postalCode: '',
@@ -52,6 +54,7 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     const order = createOrder({
+      customerId: user?.id || null,
       customer: {
         fullName: form.fullName.trim(),
         email: form.email.trim(),
