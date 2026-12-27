@@ -18,6 +18,6 @@ description: Design tokens, typography, color palette, spacing, and CSS foundati
 - **UI / Body:** `Manrope`, sans-serif — clean geometric legibility, generous tracking (`0.08em`–`0.16em`) for uppercase micro-labels.
 
 ## Rules
-- Use CSS custom properties from `client/src/styles/tokens.css` and `client/src/index.css`.
+- Use CSS custom properties from `frontend/src/styles/tokens.css` and `frontend/src/index.css`.
 - No rounded cards (`border-radius: 0`), drop shadows, or gradients.
 - Maintain generous whitespace and edge-to-edge fullscreen sections.
