@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ArrowDownRight } from 'lucide-react';
 import { HERO_MEDIA } from '../../data/mockData';
@@ -72,13 +73,13 @@ export default function HeroSection() {
           <p className="max-w-xs text-sm text-[#f5f1eb]/80 md:text-right leading-relaxed">
             Sculptural 18k gold and ethical diamonds crafted for understated permanence.
           </p>
-          <a
-            href="#collections"
+          <Link
+            to="/collections"
             className="inline-flex items-center gap-3 border border-[#d4c4a8]/60 px-6 py-3 text-xs uppercase tracking-[0.2em] hover:bg-[#f5f1eb] hover:text-[#0b0a09] transition-colors duration-300"
           >
             <span>Explore Collections</span>
             <ArrowDownRight size={15} strokeWidth={1.5} />
-          </a>
+          </Link>
         </div>
       </div>
 

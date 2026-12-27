@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function Footer() {
   return (
     <footer className="w-full bg-[#0b0a09] text-[#f5f1eb] pt-24 pb-12 px-6 md:px-14">
@@ -22,19 +24,19 @@ export default function Footer() {
           <p className="text-[#f5f1eb] mb-3">Sections</p>
           <ul className="space-y-2">
             <li>
-              <a href="#collections" className="hover:text-[#d4c4a8] transition-colors">
+              <Link to="/shop" className="hover:text-[#d4c4a8] transition-colors">
+                Shop All
+              </Link>
+            </li>
+            <li>
+              <Link to="/collections" className="hover:text-[#d4c4a8] transition-colors">
                 Collections
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#signature" className="hover:text-[#d4c4a8] transition-colors">
-                Signature
-              </a>
-            </li>
-            <li>
-              <a href="#arrivals" className="hover:text-[#d4c4a8] transition-colors">
-                New Arrivals
-              </a>
+              <Link to="/collections/rings" className="hover:text-[#d4c4a8] transition-colors">
+                Rings
+              </Link>
             </li>
           </ul>
         </div>

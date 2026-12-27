@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import gsap from 'gsap';
 
 const NAV_LINKS = [
-  { label: 'Collections', href: '#collections' },
-  { label: 'Moodboard', href: '#moodboard' },
-  { label: 'Signature', href: '#signature' },
-  { label: 'Campaign', href: '#campaign' },
-  { label: 'New Arrivals', href: '#arrivals' },
+  { label: 'Home', to: '/' },
+  { label: 'Shop All', to: '/shop' },
+  { label: 'Collections', to: '/collections' },
+  { label: 'Rings', to: '/collections/rings' },
+  { label: 'Necklaces', to: '/collections/necklaces' },
+  { label: 'Earrings', to: '/collections/earrings' },
+  { label: 'Bracelets', to: '/collections/bracelets' },
 ];
 
 export default function Navbar() {
@@ -15,6 +18,9 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const overlayRef = useRef(null);
   const linksRef = useRef([]);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
 
   useEffect(() => {
     const onScroll = () => {
@@ -63,20 +69,17 @@ export default function Navbar() {
     return () => ctx.revert();
   }, [menuOpen]);
 
-  const handleLinkClick = (href) => {
+  const handleLinkClick = (to) => {
     setMenuOpen(false);
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
+    navigate(to);
   };
 
   return (
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-500 ${
-          scrolled
-            ? 'bg-[#0b0a09]/85 backdrop-blur-md text-[#f5f1eb] border-b border-[#6e655d]/25'
+          scrolled || !isHome
+            ? 'bg-[#0b0a09]/90 backdrop-blur-md text-[#f5f1eb] border-b border-[#6e655d]/25'
             : 'bg-transparent text-[#f5f1eb]'
         }`}
       >
@@ -91,26 +94,26 @@ export default function Navbar() {
             <span className="hidden sm:inline">Menu</span>
           </button>
 
-          <a
-            href="#hero"
+          <Link
+            to="/"
             className="font-display text-2xl md:text-3xl tracking-[0.18em] uppercase font-light"
           >
             CRYPTIC
-          </a>
+          </Link>
 
           <div className="flex items-center gap-6 text-xs uppercase tracking-[0.2em]">
-            <a
-              href="#collections"
+            <Link
+              to="/collections"
               className="hidden md:inline hover:text-[#d4c4a8] transition-colors"
             >
               Collections
-            </a>
-            <a
-              href="#arrivals"
+            </Link>
+            <Link
+              to="/shop"
               className="hover:text-[#d4c4a8] transition-colors"
             >
-              Atelier
-            </a>
+              Shop
+            </Link>
           </div>
         </div>
       </header>
@@ -146,7 +149,7 @@ export default function Navbar() {
               ref={(el) => {
                 linksRef.current[idx] = el;
               }}
-              onClick={() => handleLinkClick(item.href)}
+              onClick={() => handleLinkClick(item.to)}
               className="text-left font-display text-5xl sm:text-6xl md:text-7xl font-light tracking-tight hover:text-[#d4c4a8] hover:translate-x-3 transition-all duration-300 cursor-pointer"
             >
               {item.label}

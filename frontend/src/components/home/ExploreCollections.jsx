@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
@@ -60,9 +61,9 @@ export default function ExploreCollections() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
         {COLLECTIONS.map((col, idx) => (
-          <a
+          <Link
             key={col.id}
-            href={col.href}
+            to={col.href}
             ref={(el) => {
               cardsRef.current[idx] = el;
             }}
@@ -89,7 +90,7 @@ export default function ExploreCollections() {
                 className="text-[#6e655d] group-hover:text-[#0b0a09] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
               />
             </div>
-          </a>
+          </Link>
         ))}
       </div>
     </section>
