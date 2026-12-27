@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useSmoothScroll } from '../hooks/useSmoothScroll';
@@ -10,48 +10,15 @@ import { COLLECTIONS } from '../data/mockData';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const EXHIBITION_LAYOUT = [
-  {
-    // Rings — top-left asymmetric placement
-    wrapperClass: 'lg:col-span-5 lg:col-start-2 lg:mt-4',
-    titleDirection: -60,
-    scrollSpeed: -45,
-    floatY: -14,
-    floatDuration: 3.6,
-  },
-  {
-    // Necklaces — offset right
-    wrapperClass: 'lg:col-span-5 lg:col-start-8 lg:mt-32',
-    titleDirection: 60,
-    scrollSpeed: 55,
-    floatY: -18,
-    floatDuration: 4.2,
-  },
-  {
-    // Earrings — lower-left
-    wrapperClass: 'lg:col-span-5 lg:col-start-1 lg:mt-16',
-    titleDirection: -70,
-    scrollSpeed: -35,
-    floatY: -12,
-    floatDuration: 3.9,
-  },
-  {
-    // Bracelets — lower-right
-    wrapperClass: 'lg:col-span-5 lg:col-start-7 lg:mt-40',
-    titleDirection: 70,
-    scrollSpeed: 40,
-    floatY: -16,
-    floatDuration: 4.4,
-  },
-];
-
 export default function CollectionsOverviewPage() {
   useSmoothScroll();
 
-  const exhibitionRef = useRef(null);
-  const itemRefs = useRef([]);
-  const titleRefs = useRef([]);
-  const floatTweensRef = useRef([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef(null);
+  const trackRef = useRef(null);
+  const scrollTriggerRef = useRef(null);
+
+  const activeCollection = COLLECTIONS[activeIndex] || COLLECTIONS[0];
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -60,152 +27,189 @@ export default function CollectionsOverviewPage() {
 
     if (prefersReducedMotion) return undefined;
 
-    const ctx = gsap.context(() => {
-      itemRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const cfg = EXHIBITION_LAYOUT[idx];
+    const mm = gsap.matchMedia();
 
-        // Subtle idle floating animation
-        const floatTween = gsap.to(el, {
-          y: cfg.floatY,
-          duration: cfg.floatDuration,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-        floatTweensRef.current[idx] = floatTween;
+    mm.add('(min-width: 1024px)', () => {
+      const track = trackRef.current;
+      const section = sectionRef.current;
+      if (!track || !section) return undefined;
 
-        // Scroll-controlled movement, scale, and opacity
-        gsap.fromTo(
-          el,
-          { scale: 0.94, opacity: 0.7 },
-          {
-            scale: 1,
-            opacity: 1,
-            yPercent: cfg.scrollSpeed * 0.25,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 90%',
-              end: 'bottom 15%',
-              scrub: 1,
-            },
-          }
-        );
+      const totalSlides = COLLECTIONS.length;
+      const getDistance = () => -(track.scrollWidth - window.innerWidth);
 
-        // Oversized collection name entering from left or right
-        const titleEl = titleRefs.current[idx];
-        if (titleEl) {
-          gsap.fromTo(
-            titleEl,
-            { x: cfg.titleDirection, opacity: 0 },
-            {
-              x: 0,
-              opacity: 1,
-              duration: 1.1,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top 85%',
-              },
-            }
-          );
-        }
+      const tween = gsap.to(track, {
+        x: getDistance,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${Math.abs(getDistance())}`,
+          pin: true,
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+          snap: {
+            snapTo: 1 / (totalSlides - 1),
+            duration: { min: 0.25, max: 0.55 },
+            ease: 'power2.out',
+          },
+          onUpdate: (self) => {
+            const idx = Math.round(self.progress * (totalSlides - 1));
+            setActiveIndex(idx);
+          },
+        },
       });
-    }, exhibitionRef);
 
-    return () => {
-      floatTweensRef.current = [];
-      ctx.revert();
-    };
+      scrollTriggerRef.current = tween.scrollTrigger;
+
+      return () => {
+        scrollTriggerRef.current = null;
+        tween.kill();
+      };
+    });
+
+    return () => mm.revert();
   }, []);
 
-  const pauseFloat = (idx) => {
-    floatTweensRef.current[idx]?.pause();
+  const goToSlide = (targetIdx) => {
+    const clamped = Math.max(0, Math.min(COLLECTIONS.length - 1, targetIdx));
+    setActiveIndex(clamped);
+
+    const st = scrollTriggerRef.current;
+    if (st) {
+      const progress = clamped / (COLLECTIONS.length - 1);
+      const targetScroll = st.start + progress * (st.end - st.start);
+      window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+    } else if (trackRef.current) {
+      const slide = trackRef.current.children[clamped];
+      slide?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   };
 
-  const resumeFloat = (idx) => {
-    floatTweensRef.current[idx]?.play();
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'ArrowRight') {
+        goToSlide(activeIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        goToSlide(activeIndex - 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeIndex]);
+
+  const handleMobileScroll = () => {
+    if (scrollTriggerRef.current || !trackRef.current) return;
+    const container = trackRef.current;
+    const center = container.scrollLeft + container.clientWidth / 2;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    Array.from(container.children).forEach((child, idx) => {
+      const childCenter = child.offsetLeft + child.clientWidth / 2;
+      const dist = Math.abs(center - childCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setActiveIndex(closestIdx);
   };
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#f5f1eb] text-[#0b0a09] flex flex-col">
       <Navbar />
 
-      <main ref={exhibitionRef} className="flex-1 pt-28 md:pt-36 pb-28 md:pb-40">
-        {/* Minimal Exhibition Header */}
-        <header className="px-6 md:px-14 mb-16 md:mb-24 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
-            <p className="text-xs uppercase tracking-[0.26em] text-[#6e655d] mb-3">
-              Interactive Exhibition
-            </p>
-            <h1 className="font-display text-5xl sm:text-6xl md:text-8xl font-light leading-[0.92]">
-              The Collections
-            </h1>
-          </div>
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#0b0a09] border-b border-[#0b0a09] pb-1 hover:text-[#6e655d] hover:border-[#6e655d] transition-colors self-start"
-          >
-            <span>View Complete Archive</span>
-            <ArrowUpRight size={14} strokeWidth={1.5} />
-          </Link>
-        </header>
-
-        {/* Asymmetric Floating Jewellery Exhibition */}
+      <main className="flex-1">
         <section
-          aria-label="Jewellery Collections Exhibition"
-          className="px-6 md:px-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-y-20 sm:gap-x-10 lg:gap-y-24 items-center"
+          ref={sectionRef}
+          aria-label="Collections Carousel"
+          className="relative w-full h-[100svh] flex flex-col justify-between pt-24 pb-10 overflow-hidden bg-[#f5f1eb]"
         >
-          {COLLECTIONS.map((col, idx) => {
-            const cfg = EXHIBITION_LAYOUT[idx];
-            return (
-              <div key={col.id} className={cfg.wrapperClass}>
-                <Link
-                  to={col.href}
-                  onMouseEnter={() => pauseFloat(idx)}
-                  onMouseLeave={() => resumeFloat(idx)}
-                  onFocus={() => pauseFloat(idx)}
-                  onBlur={() => resumeFloat(idx)}
-                  className="group relative flex flex-col items-center text-center focus:outline-none"
+          {/* Top Counter & Controls */}
+          <div className="px-6 md:px-14 flex items-center justify-between z-10">
+            <span className="text-xs uppercase tracking-[0.24em] text-[#6e655d]">
+              0{activeIndex + 1} / 0{COLLECTIONS.length}
+            </span>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => goToSlide(activeIndex - 1)}
+                disabled={activeIndex === 0}
+                aria-label="Previous collection"
+                className="p-2.5 border border-[#6e655d]/30 text-[#0b0a09] hover:border-[#0b0a09] disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              >
+                <ArrowLeft size={16} strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                onClick={() => goToSlide(activeIndex + 1)}
+                disabled={activeIndex === COLLECTIONS.length - 1}
+                aria-label="Next collection"
+                className="p-2.5 border border-[#6e655d]/30 text-[#0b0a09] hover:border-[#0b0a09] disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              >
+                <ArrowRight size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+          </div>
+
+          {/* Continuous Horizontal Track */}
+          <div
+            ref={trackRef}
+            onScroll={handleMobileScroll}
+            className="flex items-center overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none no-scrollbar px-[18vw] lg:px-[30vw] gap-8 lg:gap-16 my-auto"
+          >
+            {COLLECTIONS.map((col, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <div
+                  key={col.id}
+                  className={`shrink-0 w-[64vw] sm:w-[46vw] lg:w-[40vw] snap-center flex flex-col items-center justify-center transition-all duration-500 ${
+                    isActive
+                      ? 'scale-105 opacity-100'
+                      : 'scale-75 opacity-35 hover:opacity-60'
+                  }`}
                 >
-                  {/* Transparent-background floating jewellery object */}
-                  <div
-                    ref={(el) => {
-                      itemRefs.current[idx] = el;
+                  <Link
+                    to={col.href}
+                    aria-label={`Explore ${col.title}`}
+                    onClick={(e) => {
+                      if (!isActive) {
+                        e.preventDefault();
+                        goToSlide(idx);
+                      }
                     }}
-                    className="relative w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80 flex items-center justify-center transition-transform duration-500 group-hover:scale-105 group-focus-visible:scale-105"
+                    className="block w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 focus:outline-none"
                   >
                     <img
                       src={col.floatingImage}
                       alt={col.title}
-                      className="w-full h-full object-contain select-none pointer-events-none"
+                      className="w-full h-full object-contain select-none"
                     />
-                  </div>
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
 
-                  {/* Oversized Collection Name */}
-                  <h2
-                    ref={(el) => {
-                      titleRefs.current[idx] = el;
-                    }}
-                    className="font-display text-5xl sm:text-6xl md:text-7xl font-light tracking-[-0.02em] mt-2 text-[#0b0a09] group-hover:text-[#3d352e] transition-colors"
-                  >
-                    {col.title}
-                  </h2>
+          {/* Dynamic Collection Title, Description & CTA */}
+          <div className="px-6 md:px-14 flex flex-col md:flex-row md:items-end justify-between gap-6 z-10">
+            <div>
+              <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-light leading-[0.95]">
+                {activeCollection.title}
+              </h1>
+              <p className="text-sm text-[#3d352e] mt-2 max-w-md">
+                {activeCollection.description}
+              </p>
+            </div>
 
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#6e655d] mt-2">
-                    {col.subtitle}
-                  </p>
-
-                  {/* Explore Collection Label revealed on hover/focus */}
-                  <span className="mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#0b0a09] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-300">
-                    <span>Explore Collection</span>
-                    <ArrowUpRight size={14} strokeWidth={1.5} />
-                  </span>
-                </Link>
-              </div>
-            );
-          })}
+            <Link
+              to={activeCollection.href}
+              className="inline-flex items-center gap-3 border border-[#0b0a09] px-6 py-3 text-xs uppercase tracking-[0.2em] hover:bg-[#0b0a09] hover:text-[#f5f1eb] transition-colors self-start md:self-auto"
+            >
+              <span>Explore Collection</span>
+              <ArrowUpRight size={15} strokeWidth={1.5} />
+            </Link>
+          </div>
         </section>
       </main>
 
