@@ -5,39 +5,37 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useCart } from '../context/CartContext';
 import { formatPKR } from '../data/mockData';
-
-const MOCK_COUPONS = {
-  CRYPTIC10: { type: 'percent', value: 10, label: '10% Off' },
-  ATELIER5000: { type: 'fixed', value: 5000, label: 'PKR 5,000 Off' },
-};
+import { calculateOrderTotals, validateCoupon } from '../utils/pricing';
 
 export default function CartPage() {
-  const { cartItems, subtotal, updateQuantity, removeFromCart } = useCart();
-  const [couponInput, setCouponInput] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const {
+    cartItems,
+    subtotal,
+    appliedCoupon,
+    applyCoupon,
+    removeCoupon,
+    updateQuantity,
+    removeFromCart,
+  } = useCart();
+  const [couponInput, setCouponInput] = useState(appliedCoupon?.code || '');
   const [couponError, setCouponError] = useState('');
 
   const handleApplyCoupon = (e) => {
     e.preventDefault();
-    const code = couponInput.trim().toUpperCase();
-    if (!code) return;
-    const match = MOCK_COUPONS[code];
-    if (!match) {
-      setCouponError('Invalid code. Try CRYPTIC10 or ATELIER5000.');
-      setAppliedCoupon(null);
+    const res = validateCoupon(couponInput, subtotal);
+    if (!res.valid) {
+      setCouponError(res.error);
+      removeCoupon();
       return;
     }
-    setAppliedCoupon({ code, ...match });
+    applyCoupon(res.coupon);
     setCouponError('');
   };
 
-  const discountAmount = appliedCoupon
-    ? appliedCoupon.type === 'percent'
-      ? Math.round((subtotal * appliedCoupon.value) / 100)
-      : Math.min(subtotal, appliedCoupon.value)
-    : 0;
-
-  const total = Math.max(0, subtotal - discountAmount);
+  const { discount, deliveryCharge, total } = calculateOrderTotals({
+    subtotal,
+    appliedCoupon,
+  });
 
   return (
     <div className="min-h-screen w-full bg-[#faf8f5] text-[#0b0a09] flex flex-col">
@@ -70,7 +68,6 @@ export default function CartPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* Cart Items */}
             <div className="lg:col-span-8 space-y-6">
               {cartItems.map((item) => (
                 <article
@@ -159,7 +156,6 @@ export default function CartPage() {
               </Link>
             </div>
 
-            {/* Order Summary */}
             <aside className="lg:col-span-4 bg-[#f5f1eb] p-6 md:p-8 border border-[#6e655d]/20 space-y-6">
               <h2 className="font-display text-3xl font-light border-b border-[#6e655d]/20 pb-4">
                 Order Summary
@@ -185,12 +181,24 @@ export default function CartPage() {
                   </button>
                 </div>
                 {couponError && (
-                  <p className="text-xs text-[#3d352e]">{couponError}</p>
+                  <p className="text-xs text-red-700">{couponError}</p>
                 )}
                 {appliedCoupon && (
-                  <p className="text-xs text-[#0b0a09]">
-                    Applied: {appliedCoupon.code} ({appliedCoupon.label})
-                  </p>
+                  <div className="flex items-center justify-between text-xs text-[#0b0a09]">
+                    <span>
+                      Applied: {appliedCoupon.code} ({appliedCoupon.description})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removeCoupon();
+                        setCouponInput('');
+                      }}
+                      className="underline cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
                 )}
               </form>
 
@@ -199,26 +207,28 @@ export default function CartPage() {
                   <span className="text-[#6e655d]">Subtotal</span>
                   <span>{formatPKR(subtotal)}</span>
                 </div>
-                {discountAmount > 0 && (
+                {discount > 0 && (
                   <div className="flex justify-between text-[#3d352e]">
                     <span>Discount</span>
-                    <span>− {formatPKR(discountAmount)}</span>
+                    <span>− {formatPKR(discount)}</span>
                   </div>
                 )}
+                <div className="flex justify-between">
+                  <span className="text-[#6e655d]">Delivery Charges</span>
+                  <span>{formatPKR(deliveryCharge)}</span>
+                </div>
                 <div className="flex justify-between border-t border-[#6e655d]/20 pt-3 text-base font-medium">
                   <span>Total</span>
                   <span>{formatPKR(total)}</span>
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled
-                title="Checkout will be available in a future phase"
-                className="w-full bg-[#0b0a09]/40 text-[#f5f1eb] py-4 text-xs uppercase tracking-[0.2em] cursor-not-allowed"
+              <Link
+                to="/checkout"
+                className="block w-full bg-[#0b0a09] text-[#f5f1eb] py-4 text-center text-xs uppercase tracking-[0.2em] hover:bg-[#3d352e] transition-colors"
               >
-                Proceed to Checkout (Coming Soon)
-              </button>
+                Proceed to Checkout
+              </Link>
             </aside>
           </div>
         )}

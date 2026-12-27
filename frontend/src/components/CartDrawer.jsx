@@ -207,14 +207,13 @@ export default function CartDrawer() {
               >
                 View Bag
               </Link>
-              <button
-                type="button"
-                disabled
-                title="Checkout will be available in a future phase"
-                className="bg-[#0b0a09]/40 text-[#f5f1eb] py-3 text-xs uppercase tracking-[0.18em] cursor-not-allowed"
+              <Link
+                to="/checkout"
+                onClick={closeDrawer}
+                className="bg-[#0b0a09] text-[#f5f1eb] py-3 text-center text-xs uppercase tracking-[0.18em] hover:bg-[#3d352e] transition-colors"
               >
-                Checkout (Soon)
-              </button>
+                Checkout
+              </Link>
             </div>
           </div>
         )}

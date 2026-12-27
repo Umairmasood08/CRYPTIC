@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 
 const CartContext = createContext(null);
 const STORAGE_KEY = 'cryptic_cart';
+const COUPON_KEY = 'cryptic_coupon';
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => {
@@ -12,6 +13,16 @@ export function CartProvider({ children }) {
       return [];
     }
   });
+
+  const [appliedCoupon, setAppliedCoupon] = useState(() => {
+    try {
+      const raw = localStorage.getItem(COUPON_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -21,6 +32,18 @@ export function CartProvider({ children }) {
       // Ignore storage quota errors
     }
   }, [cartItems]);
+
+  useEffect(() => {
+    try {
+      if (appliedCoupon) {
+        localStorage.setItem(COUPON_KEY, JSON.stringify(appliedCoupon));
+      } else {
+        localStorage.removeItem(COUPON_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [appliedCoupon]);
 
   const openDrawer = useCallback(() => setDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
@@ -51,6 +74,7 @@ export function CartProvider({ children }) {
           slug: product.slug,
           name: product.name,
           price: Math.round(product.price),
+          costPrice: Math.round(product.costPrice || product.price * 0.55),
           image: product.image,
           size,
           quantity: Math.min(maxStock, quantity),
@@ -83,6 +107,19 @@ export function CartProvider({ children }) {
     );
   }, []);
 
+  const clearCart = useCallback(() => {
+    setCartItems([]);
+    setAppliedCoupon(null);
+  }, []);
+
+  const applyCoupon = useCallback((coupon) => {
+    setAppliedCoupon(coupon);
+  }, []);
+
+  const removeCoupon = useCallback(() => {
+    setAppliedCoupon(null);
+  }, []);
+
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cartItems.reduce(
     (sum, item) => sum + Math.round(item.price) * item.quantity,
@@ -95,12 +132,16 @@ export function CartProvider({ children }) {
         cartItems,
         cartCount,
         subtotal,
+        appliedCoupon,
         drawerOpen,
         openDrawer,
         closeDrawer,
         addToCart,
         updateQuantity,
         removeFromCart,
+        clearCart,
+        applyCoupon,
+        removeCoupon,
       }}
     >
       {children}
