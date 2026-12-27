@@ -13,7 +13,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist })
   return (
     <article className="group flex flex-col">
       <div className="relative aspect-[3/4] overflow-hidden bg-[#f5f1eb]">
-        <Link to={`/product/${product.slug}`} className="block w-full h-full">
+        <Link to={`/products/${product.slug}`} className="block w-full h-full">
           <img
             src={product.image}
             alt={product.name}
@@ -60,7 +60,7 @@ export default function ProductCard({ product, isWishlisted, onToggleWishlist })
       <div className="mt-4 flex flex-col gap-1 border-b border-[#6e655d]/20 pb-3">
         <div className="flex items-baseline justify-between gap-3">
           <Link
-            to={`/product/${product.slug}`}
+            to={`/products/${product.slug}`}
             className="font-display text-2xl font-light hover:text-[#6e655d] transition-colors"
           >
             {product.name}

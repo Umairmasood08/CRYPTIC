@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Heart } from 'lucide-react';
+import { useWishlist } from '../../hooks/useWishlist';
 import { SIGNATURE_PRODUCTS } from '../../data/mockData';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -9,11 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 export default function SignatureProducts() {
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
-  const [wishlist, setWishlist] = useState({});
-
-  const toggleWishlist = (id) => {
-    setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const { toggleWishlist, isWishlisted } = useWishlist();
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -76,19 +74,22 @@ export default function SignatureProducts() {
         className="flex gap-6 md:gap-10 px-6 md:px-14 overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none no-scrollbar"
       >
         {SIGNATURE_PRODUCTS.map((product) => {
-          const isSaved = Boolean(wishlist[product.id]);
+          const isSaved = isWishlisted(product.id);
+          const slug = product.name.toLowerCase().replace(/\s+/g, '-');
           return (
             <article
               key={product.id}
               className="shrink-0 w-[78vw] sm:w-[48vw] lg:w-[28vw] snap-start group"
             >
               <div className="relative aspect-[3/4] overflow-hidden bg-[#0b0a09]">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+                <Link to={`/products/${slug}`} className="block w-full h-full">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </Link>
                 <button
                   type="button"
                   onClick={() => toggleWishlist(product.id)}
